@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Prototype</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+  <div class="phone" id="phone">
+    <div class="topbar">
+      <div class="brand">Instagram</div>
+      <button id="themeToggle" class="btn small" aria-pressed="false">다크모드</button>
+    </div>
+
+    <div class="viewport">
+      <!-- 프로필 -->
+      <div id="profile" class="frame active">
+        <div class="card profile-head">
+          <div class="avatar">
+            <img src="https://picsum.photos/seed/avatar21/400/400" alt="프로필 이미지" />
+          </div>
+          <div class="meta">
+            <div class="handle">@y_n</div>
+            <div class="sub small muted">Seoul • 프로토타입</div>
+          </div>
+        </div>
+
+        <div class="card gallery">
+          <div class="grid" id="profileGrid"></div>
+        </div>
+      </div>
+
+      <!-- 피드 -->
+      <div id="feed" class="frame">
+        <div class="feed-list" id="feedList"></div>
+      </div>
+
+      <!-- 릴스 -->
+      <div id="reels" class="frame">
+        <div class="card center">
+          <p>릴스 탭을 누르면 전체 화면(몰입형)으로 YouTube 쇼츠가 열립니다.</p>
+          <button id="openReels" class="btn primary">영상 보기 (YouTube Shorts)</button>
+        </div>
+      </div>
+
+      <!-- QR -->
+      <div id="qr" class="frame">
+        <div class="card center">
+          <div class="qrbox">
+            <svg width="160" height="160" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <rect width="24" height="24" rx="3" fill="#f3f4f6" />
+              <path d="M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2zM10 10h4v4h-4z" fill="#111111" />
+            </svg>
+          </div>
+          <div class="muted small">@y_n • 공유용 QR</div>
+        </div>
+      </div>
+
+      <!-- 편집 -->
+      <div id="edit" class="frame">
+        <div class="card">
+          <h3>프로필 편집</h3>
+          <label class="small muted">이름</label>
+          <input id="editName" type="text" value="Y / N" />
+          <label class="small muted">사용자명</label>
+          <input id="editHandle" type="text" value="@y_n" />
+          <label class="small muted">자기소개</label>
+          <textarea id="editBio" rows="3">짧은 소개</textarea>
+          <div class="row-right">
+            <button id="saveProfile" class="btn primary">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="bottom-nav" id="bottomNav">
+      <button class="nav-btn active" data-target="profile">프로필</button>
+      <button class="nav-btn" data-target="feed">피드</button>
+      <button class="nav-btn" data-target="reels">릴스</button>
+      <button class="nav-btn" data-target="qr">QR</button>
+      <button class="nav-btn" data-target="edit">편집</button>
+    </div>
+
+    <!-- 릴스 오버레이 -->
+    <div id="reelsOverlay" class="overlay" style="display:none;">
+      <button id="reelsBack" class="overlay-back">←</button>
+      <div class="overlay-content" id="overlayContent"></div>
+    </div>
+  </div>
+
+  <script type="text/javascript" src="script.js"></script>
+</body>
+</html>

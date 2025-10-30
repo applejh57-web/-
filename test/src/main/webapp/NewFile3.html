@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>날짜, 이미지, 텍스트 복사 예제</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    h2 {
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+    input, button, textarea {
+      font-size: 16px;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    img {
+      max-width: 200px;
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 날짜 복사 -->
+  <div class="section">
+    <h2>📅 날짜 복사</h2>
+    <label>날짜 선택:</label>
+    <input type="date" id="dateInput">
+    <button id="copyDateBtn">복사하기</button>
+    <br>
+    <input type="text" id="dateResult" readonly placeholder="복사된 날짜가 여기에 표시됩니다">
+  </div>
+
+  <!-- 이미지 복사 -->
+  <div class="section">
+    <h2>🖼️ 이미지 복사</h2>
+    <label>이미지 선택:</label>
+    <input type="file" id="imageInput" accept="image/*">
+    <button id="copyImageBtn">복사하기</button>
+    <br>
+    <img id="preview" alt="선택한 이미지 미리보기">
+    <img id="copiedImage" alt="복사된 이미지" style="margin-top: 15px;">
+  </div>
+
+  <!-- 텍스트 복사 -->
+  <div class="section">
+    <h2>✏️ 텍스트 복사</h2>
+    <label>텍스트 입력:</label><br>
+    <textarea id="textInput" rows="3" cols="40" placeholder="여기에 텍스트를 입력하세요"></textarea><br>
+    <button id="copyTextBtn">복사하기</button><br>
+    <textarea id="textResult" rows="3" cols="40" readonly placeholder="복사된 텍스트가 여기에 표시됩니다"></textarea>
+  </div>
+
+  <script>
+    // === 날짜 복사 ===
+    const dateInput = document.getElementById("dateInput");
+    const dateResult = document.getElementById("dateResult");
+    const copyDateBtn = document.getElementById("copyDateBtn");
+
+    copyDateBtn.addEventListener("click", () => {
+      if (!dateInput.value) {
+        alert("날짜를 먼저 선택하세요!");
+        return;
+      }
+      const formatted = new Date(dateInput.value).toLocaleDateString("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      dateResult.value = formatted;
+    });
+
+    // === 이미지 복사 ===
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+    const copiedImage = document.getElementById("copiedImage");
+    const copyImageBtn = document.getElementById("copyImageBtn");
+
+    let uploadedImageData = null;
+
+    // 이미지 미리보기
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedImageData = e.target.result;
+          preview.src = uploadedImageData;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // 복사하기 버튼 클릭 시 이미지 복사
+    copyImageBtn.addEventListener("click", () => {
+      if (!uploadedImageData) {
+        alert("이미지를 먼저 선택하세요!");
+        return;
+      }
+      copiedImage.src = uploadedImageData;
+    });
+
+    // === 텍스트 복사 ===
+    const textInput = document.getElementById("textInput");
+    const textResult = document.getElementById("textResult");
+    const copyTextBtn = document.getElementById("copyTextBtn");
+
+    copyTextBtn.addEventListener("click", () => {
+      const text = textInput.value.trim();
+      if (!text) {
+        alert("텍스트를 입력하세요!");
+        return;
+      }
+      textResult.value = text;
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>앱 프로토타입 (와이어프레임)</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --muted:#9aa0a6;
+    --accent:#2f6bf6;
+    --shadow: 0 6px 18px rgba(16,24,40,0.08);
+    --phone-w: 390px;
+    --phone-h: 844px;
+  }
+  /* page layout */
+  body{
+    margin:20px;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg,#eef2ff 0%, #f7fbff 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:calc(100vh - 40px);
+    color:#111;
+  }
+
+  /* phone frame */
+  .phone{
+    width:var(--phone-w);
+    height:var(--phone-h);
+    border-radius:30px;
+    background:var(--bg);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position:relative;
+    border:1px solid rgba(0,0,0,0.04);
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* top status bar */
+  .status{
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 14px;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* main viewport for frames */
+  .viewport{
+    position:relative;
+    flex:1;
+    overflow:hidden;
+    background:transparent;
+  }
+
+  /* frames container */
+  .frames{
+    height:100%;
+    width:500%;
+    display:flex;
+    transition:transform 420ms cubic-bezier(.2,.9,.2,1);
+  }
+
+  .frame{
+    width:100%;
+    padding:14px;
+    box-sizing:border-box;
+    flex-shrink:0;
+    overflow:auto;
+  }
+
+  /* common card */
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:12px;
+    box-shadow: 0 4px 10px rgba(16,24,40,0.04);
+    border:1px solid rgba(0,0,0,0.03);
+  }
+
+  /* Frame specific styles */
+
+  /* Frame 1 - Profile */
+  .profile-top{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .avatar{
+    width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,#ffd89b,#ff7b7b);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:28px;
+  }
+  .profile-meta{
+    flex:1;
+  }
+  .meta-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+  .btn{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid #e6e9ee;font-size:14px;cursor:pointer;}
+  .primary{background:var(--accent);color:#fff;border:0;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:12px;
+  }
+  .grid .tile{height:92px;border-radius:10px;background:linear-gradient(180deg,#fff,#f3f4f6);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border:1px dashed rgba(0,0,0,0.04);}
+
+  /* Frame 2 - Edit profile */
+  .form-group{margin-bottom:10px;display:flex;flex-direction:column;gap:6px;}
+  .form-group input, .form-group textarea{
+    border-radius:8px;border:1px solid #e6e9ee;padding:10px;font-size:14px;background:#fff;
+  }
+  .switch{display:inline-flex;align-items:center;gap:8px;}
+
+  /* Frame 3 - QR */
+  .qr-card{
+    display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px;border-radius:18px;
+    justify-content:center;text-align:center;height:360px;
+  }
+  .qr{
+    width:170px;height:170px;border-radius:18px;background:repeating-radial-gradient(circle at 10% 10%, #fff 0 6px, #f0f6ff 6px 12px);
+    display:flex;align-items:center;justify-content:center;font-weight:700;
+    box-shadow: 0 6px 20px rgba(47,107,246,0.12);
+  }
+  .actions{display:flex;gap:8px;margin-top:8px;}
+
+  /* Frame 4 - Feed */
+  .feed-item{
+    margin-bottom:12px;background:var(--card);border-radius:12px;padding:10px;border:1px solid rgba(0,0,0,0.03);
+  }
+  .feed-media{height:240px;border-radius:10px;background:linear-gradient(180deg,#fff,#f5f6f8);display:flex;align-items:center;justify-content:center;color:var(--muted);}
+
+  /* Frame 5 - Reels */
+  .reel{
+    position:relative;height:100%;
+    display:flex;align-items:flex-end;padding-bottom:90px;
+    background:linear-gradient(180deg,#eef2f7 0,#e9f1ff 100%);
+    border-radius:12px;
+  }
+  .reel .reel-meta{position:absolute;right:14px;bottom:110px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.4);}
+
+  /* bottom nav */
+  .nav{
+    height:76px;
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    border-top:1px solid rgba(0,0,0,0.02);
+    background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));
+  }
+  .nav button{
+    background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;padding:6px;
+  }
+  .nav button.active{color:var(--accent);font-weight:600;}
+  .icon{
+    width:28px;height:28px;border-radius:6px;background:rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+
+  /* simple responsive for desktop preview */
+  @media (max-width:480px){
+    body{margin:6px}
+    .phone{border-radius:14px}
+  }
+
+  /* small helpers */
+  .flex{display:flex;align-items:center}
+  .sp{flex:1}
+  .muted{color:var(--muted);font-size:13px;}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+  <div class="phone" role="application" aria-label="App prototype">
+    <div class="status">
+      <div>오후 12:34</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="muted">LTE</div>
+        <div class="muted">🔋89%</div>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <div class="frames" id="frames">
+        <!-- Frame 1: Profile -->
+        <section class="frame" id="frame-profile">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="font-weight:700">y/n</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" data-target="edit">프로필 편집</button>
+              <button class="btn" data-target="qr">QR</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="profile-top">
+              <div class="avatar">Y/N</div>
+              <div class="profile-meta">
+                <div class="meta-row">
+                  <div style="font-weight:700">Y / N</div>
+                  <div class="muted">@y_n</div>
+                </div>
+                <div class="muted">짧은 자기소개: 예시 텍스트. 취미, 위치 등</div>
+                <div style="margin-top:8px;display:flex;gap:8px">
+                  <button class="btn">팔로워 1.2k</button>
+                  <button class="btn">팔로잉 211</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button class="btn primary">메시지</button>
+              <button class="btn">공유</button>
+              <div class="sp"></div>
+              <div class="muted">프로필 탭 • 간단 와이어프레임</div>
+            </div>
+
+            <div class="grid" aria-hidden="false">
+              <div class="tile">사진 1</div>
+              <div class="tile">사진 2</div>
+              <div class="tile">사진 3</div>
+              <div class="tile">사진 4</div>
+              <div class="tile">사진 5</div>
+              <div class="tile">사진 6</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frame 2: Edit profile -->
+        <section class="frame" id="frame-edit">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <button class="btn" data-target="profile">← 뒤로</button>
+            <div style="font-weight:700">프로필 편집</div>
+            <div style="width:48px"></div>
+          </div>
+
+          <div class="card">
+            <div class="center" style="margin-bottom:10px">
+              <div class="avatar" style="width:68px;height:68px;border-radius:14px">Y/N</div>
+              <div style="margin-top:8px"><button class="btn">사진 변경</button></div>
+            </div>
+
+            <div class="form-group">
+              <label class="muted">이름</label>
+              <input type="text" placeholder="Y / N" />
+            </div>
+            <div class="form-group">
+              <label class="muted">사용자명</label>
+              <input type="text" placeholder="@y_n" />
+            </div>
+            <div class="form-group">
+              <label class="muted">웹사이트</label>
+              <input type="text" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label class="muted">자기소개</label>
+              <textarea rows="3" placeholder="여기에 소개문구"></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+              <div class="switch muted">Threads 공개 표시 <input type="checkbox" style="margin-left:8px" /></div>
+              <div><button class="btn primary">저장</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frame 3: QR -->
+        <section class="frame" id="frame-qr">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <button class="btn" data-target="profile">← 뒤로</button>
+            <div style="font-weight:700">QR 코드</div>
+            <div style="width:48px"></div>
+          </div>
+
+          <div class="card center">
+            <div class="qr-card">
+              <div class="qr">QR</div>
+              <div>
+                <div style="font-weight:700">@Y/N</div>
+                <div class="muted">프로필 공유용 QR 코드 예시</div>
+              </div>
+
+              <div class="actions">
+                <button class="btn">공유</button>
+                <button class="btn">복사</button>
+                <button class="btn">다운로드</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frame 4: Feed -->
+        <section class="frame" id="frame-feed">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700">홈</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn">검색</button>
+              <button class="btn">새 게시물</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="feed-item card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div class="avatar" style="width:44px;height:44px;border-radius:10px;font-size:14px">A</div>
+                <div>
+                  <div style="font-weight:700">insect_lover</div>
+                  <div class="muted" style="font-size:12px">2시간 전</div>
+                </div>
+                <div class="sp"></div>
+                <button class="btn">•••</button>
+              </div>
+              <div class="feed-media">이미지/동영상 미리보기</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn">♡ 좋아요</button>
+                <button class="btn">댓글</button>
+                <button class="btn">공유</button>
+              </div>
+            </div>
+
+            <div class="feed-item card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div class="avatar" style="width:44px;height:44px;border-radius:10px;font-size:14px">B</div>
+                <div>
+                  <div style="font-weight:700">chef_kim</div>
+                  <div class="muted" style="font-size:12px">어제</div>
+                </div>
+              </div>
+              <div class="feed-media">요리 사진 미리보기</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Frame 5: Reels -->
+        <section class="frame" id="frame-reels">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700">릴스</div>
+            <div class="muted">세로 동영상 시연</div>
+          </div>
+
+          <div class="reel card">
+            <div style="padding:18px">
+              <div style="font-weight:800;font-size:18px;margin-bottom:8px;color:#0b1736">거대한 말벌 관찰</div>
+              <div class="muted">짧은 설명 텍스트 — 음향 효과 포함</div>
+            </div>
+
+            <div class="reel-meta">
+              <div style="text-align:right">
+                <div style="font-size:20px;font-weight:700">▶</div>
+                <div class="muted">521</div>
+                <div class="muted">댓글 28</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="nav" role="navigation" aria-label="Bottom navigation">
+      <button class="nav-btn active" data-index="0" title="Profile">
+        <div class="icon">P</div>
+        <div>프로필</div>
+      </button>
+      <button class="nav-btn" data-index="3" title="Feed">
+        <div class="icon">F</div>
+        <div>피드</div>
+      </button>
+      <button class="nav-btn" data-index="4" title="Reels">
+        <div class="icon">R</div>
+        <div>릴스</div>
+      </button>
+      <button class="nav-btn" data-index="2" title="QR">
+        <div class="icon">Q</div>
+        <div>QR</div>
+      </button>
+      <button class="nav-btn" data-index="1" title="Edit">
+        <div class="icon">E</div>
+        <div>편집</div>
+      </button>
+    </div>
+  </div>
+
+<script>
+  // simple navigation between frames with sliding animation
+  (function(){
+    const frames = document.getElementById('frames');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const targetButtons = document.querySelectorAll('[data-target]');
+    const indexToFrame = {
+      0: 0, // profile
+      1: 1, // edit
+      2: 2, // qr
+      3: 3, // feed
+      4: 4  // reels
+    };
+
+    // map a small name to index for convenience
+    const nameIndex = {
+      profile:0, edit:1, qr:2, feed:3, reels:4
+    };
+
+    function goTo(i){
+      const x = - (i * 100) + '%';
+      frames.style.transform = 'translateX(' + x + ')';
+      // update nav active state
+      navBtns.forEach(b=> b.classList.toggle('active', Number(b.dataset.index) === i));
+    }
+
+    // attach nav bottom buttons
+    navBtns.forEach(btn=>{
+      btn.addEventListener('click', ()=> {
+        const idx = Number(btn.dataset.index);
+        goTo(idx);
+      });
+    });
+
+    // attach inline buttons with data-target attributes
+    targetButtons.forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const target = btn.getAttribute('data-target');
+        if(target && nameIndex[target] !== undefined){
+          goTo(nameIndex[target]);
+        }
+      });
+    });
+
+    // keyboard left/right for desktop preview
+    window.addEventListener('keydown', (e)=>{
+      const activeIndex = [...navBtns].findIndex(b=> b.classList.contains('active'));
+      if(e.key === 'ArrowLeft'){
+        const next = Math.max(0, activeIndex - 1);
+        goTo(next);
+      } else if(e.key === 'ArrowRight'){
+        const next = Math.min(4, activeIndex + 1);
+        goTo(next);
+      }
+    });
+
+    // initial
+    goTo(0);
+  })();
+</script>
+</body>
+</html>
